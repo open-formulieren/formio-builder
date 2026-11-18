@@ -115,6 +115,7 @@
     "vite-plugin-eslint2": "^5.1.0",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "4.1.12",
+    "vitest-browser-react": "^2.2.0",
     "yargs": "^18.0.0"
   },
   "dependencies": {
