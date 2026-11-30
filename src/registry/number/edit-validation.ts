@@ -7,10 +7,10 @@ import type {EditSchema} from '../types';
 // undefined (optional) for unspecified, otherwise a finite numeric value. Note that
 // null would be nicer, but formio's schema does not support null for validate.min,
 // validate.max or defaultValue
-const numberSchema = z.number().finite().optional();
+const numberSchema = z.number().optional();
 
 const defaultValueSchema = z.object({
-  defaultValue: numberSchema.or(z.null()),
+  defaultValue: numberSchema.nullable(),
 });
 
 const numberSpecific = z.object({

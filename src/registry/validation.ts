@@ -35,13 +35,13 @@ Public API
  */
 export const buildLabelSchema = (intl: IntlShape): z.ZodString =>
   z.string({
-    errorMap: getErrorMap((issue, ctx) => {
-      const isRequiredError = issue.code === 'invalid_type' && ctx.data === undefined;
+    error: issue => {
+      const isRequiredError = issue.code === 'invalid_type' && issue.input === undefined;
       if (isRequiredError) {
         return intl.formatMessage(DEFAULT_MESSAGES.required);
       }
-      return;
-    }),
+      return undefined;
+    },
   });
 
 /**
@@ -52,16 +52,9 @@ export const buildLabelSchema = (intl: IntlShape): z.ZodString =>
  * lookups/setters. It may not end with a dash or dot for nested-data reasons.
  */
 export const buildKeySchema = (intl: IntlShape): z.ZodString =>
-  z
-    .string({
-      errorMap: getErrorMap(issue => {
-        if (isInvalidStringIssue(issue) && issue.validation === 'regex') {
-          return intl.formatMessage(DEFAULT_MESSAGES.invalidKeyPattern);
-        }
-        return;
-      }),
-    })
-    .regex(new RegExp('^(\\w|\\w[\\w-.]*\\w)$'));
+  z.string().regex(new RegExp('^(\\w|\\w[\\w-.]*\\w)$'), {
+    error: intl.formatMessage(DEFAULT_MESSAGES.invalidKeyPattern),
+  });
 
 /**
  * Construct the localised validation schema shared by (most) Form.io components.
@@ -89,7 +82,7 @@ export const buildPrefillSchema = (intl: IntlShape) =>
         const {plugin, attribute} = prefill;
         if (plugin && !attribute) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['attribute'],
             message: intl.formatMessage({
               description: 'Validation error for missing prefill attribute',
@@ -99,7 +92,7 @@ export const buildPrefillSchema = (intl: IntlShape) =>
         }
         if (!plugin && attribute) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['plugin'],
             message: intl.formatMessage({
               description: 'Validation error for missing prefill plugin',
@@ -110,13 +103,7 @@ export const buildPrefillSchema = (intl: IntlShape) =>
       }),
   });
 
-// From https://zod.dev/?id=json-type
-const literalSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);
-type Literal = z.infer<typeof literalSchema>;
-type Json = Literal | {[key: string]: Json} | Json[];
-export const jsonSchema: z.ZodType<Json> = z.lazy(() =>
-  z.union([literalSchema, z.array(jsonSchema), z.record(jsonSchema)])
-);
+export const jsonSchema = z.json();
 
 // Maps to @open-formulieren/types common.ts Option type.
 const optionTranslationSchema = z.object({
@@ -127,18 +114,24 @@ export const optionSchema = (intl: IntlShape) =>
   z.object({
     value: z
       .string({
-        required_error: intl.formatMessage({
-          description: 'Form builder option value required error',
-          defaultMessage: 'The option value is a required field.',
-        }),
+        error: issue =>
+          issue.input === undefined
+            ? intl.formatMessage({
+                description: 'Form builder option value required error',
+                defaultMessage: 'The option value is a required field.',
+              })
+            : undefined,
       })
       .min(1),
     label: z
       .string({
-        required_error: intl.formatMessage({
-          description: 'Form builder option label required error',
-          defaultMessage: 'The option label is a required field.',
-        }),
+        error: issue =>
+          issue.input === undefined
+            ? intl.formatMessage({
+                description: 'Form builder option label required error',
+                defaultMessage: 'The option label is a required field.',
+              })
+            : undefined,
       })
       .min(1),
     openForms: z
@@ -149,26 +142,3 @@ export const optionSchema = (intl: IntlShape) =>
       })
       .optional(),
   });
-
-/*
-Helpers
- */
-
-export const isInvalidStringIssue = (
-  issue: z.ZodIssueOptionalMessage
-): issue is z.ZodInvalidStringIssue => {
-  return issue.code === 'invalid_string';
-};
-
-type ErrorBuilder = (issue: z.ZodIssueOptionalMessage, ctx: z.ErrorMapCtx) => string | void;
-
-export const getErrorMap = (builder: ErrorBuilder): z.ZodErrorMap => {
-  const errorMap = (issue: z.ZodIssueOptionalMessage, ctx: z.ErrorMapCtx) => {
-    const message = builder(issue, ctx);
-    if (message) {
-      return {message};
-    }
-    return {message: ctx.defaultError};
-  };
-  return errorMap;
-};

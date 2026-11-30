@@ -21,7 +21,7 @@ const multipleValueSchema = z
 const defaultValueSchema = singleValueSchema.or(multipleValueSchema);
 
 // formik (deliberately) turns empty string into undefined
-const noMode = z.object({mode: z.union([z.literal(undefined), z.literal('')])});
+const noMode = z.object({mode: z.literal('').optional()});
 const future = z.object({
   mode: z.literal('future'),
 });
@@ -31,7 +31,7 @@ const past = z.object({
 
 // XXX: requires superRefine to enforce datePicker.maxDate etc. to be set!
 const fixedValue = z.object({mode: z.literal('fixedValue')});
-const date = z.null().or(z.coerce.date());
+const date = z.coerce.date().nullable();
 
 const buildRelativeToVariable = (intl: IntlShape) =>
   z.object({
@@ -39,9 +39,9 @@ const buildRelativeToVariable = (intl: IntlShape) =>
     operator: z.literal('add').or(z.literal('subtract')),
     variable: buildKeySchema(intl),
     delta: z.object({
-      years: z.null().or(z.number().int().gte(0)).optional(),
-      months: z.null().or(z.number().int().gte(0)).optional(),
-      days: z.null().or(z.number().int().gte(0)).optional(),
+      years: z.number().int().gte(0).nullable().optional(),
+      months: z.number().int().gte(0).nullable().optional(),
+      days: z.number().int().gte(0).nullable().optional(),
     }),
   });
 
@@ -50,8 +50,12 @@ const buildDateTimeSpecific = (intl: IntlShape) =>
     .object({
       openForms: z
         .object({
-          minDate: z.union([noMode, fixedValue, future, buildRelativeToVariable(intl)]).optional(),
-          maxDate: z.union([noMode, fixedValue, past, buildRelativeToVariable(intl)]).optional(),
+          minDate: z
+            .discriminatedUnion('mode', [noMode, fixedValue, future, buildRelativeToVariable(intl)])
+            .optional(),
+          maxDate: z
+            .discriminatedUnion('mode', [noMode, fixedValue, past, buildRelativeToVariable(intl)])
+            .optional(),
         })
         .optional(),
       datePicker: z
@@ -68,7 +72,7 @@ const buildDateTimeSpecific = (intl: IntlShape) =>
         const datePickerValue = component?.datePicker?.[constraint];
         if (datePickerValue) continue;
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['datePicker', constraint],
           message: intl.formatMessage({
             description: 'Missing datetime value for fixed value validation',

@@ -26,11 +26,11 @@ const buildValuesSchema = (intl: IntlShape) =>
       // ensure at least one option is set for manual data source
       if (component?.openForms?.dataSrc === 'manual' && (component?.values ?? []).length < 1) {
         ctx.addIssue({
-          code: z.ZodIssueCode.too_small,
+          code: 'too_small',
           path: ['values'],
           minimum: 1,
           inclusive: true,
-          type: 'number',
+          origin: 'array',
         });
       }
       // validate the both service and table are selected when using reference lists
@@ -38,7 +38,7 @@ const buildValuesSchema = (intl: IntlShape) =>
         const {service, code} = component.openForms;
         if (!service) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['openForms', 'service'],
             message: intl.formatMessage({
               description: 'Validation error for missing reference lists service',
@@ -48,7 +48,7 @@ const buildValuesSchema = (intl: IntlShape) =>
         }
         if (!code) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['openForms', 'code'],
             message: intl.formatMessage({
               description: 'Validation error for missing reference lists table',

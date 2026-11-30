@@ -25,7 +25,7 @@ const buildColumnsSchema = (intl: IntlShape) =>
         return totalSize <= 12;
       },
       {
-        message: intl.formatMessage({
+        error: intl.formatMessage({
           description: 'Validation error for column sizes exceeding total value of 12',
           defaultMessage: 'The sum of column sizes may not exceed 12.',
         }),

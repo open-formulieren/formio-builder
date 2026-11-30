@@ -3,7 +3,7 @@ import {defineMessages} from 'react-intl';
 import {z} from 'zod';
 
 import {LABELS} from '@/components/builder/messages';
-import {buildCommonSchema, getErrorMap, isInvalidStringIssue} from '@/registry/validation';
+import {buildCommonSchema} from '@/registry/validation';
 
 import type {EditSchema} from '../types';
 
@@ -16,16 +16,15 @@ const VALIDATION_MESSAGES = defineMessages({
 
 const buildDefaultValueSchema = (intl: IntlShape) => {
   const emailSchema = z
-    .string({
-      errorMap: getErrorMap(issue => {
-        if (isInvalidStringIssue(issue) && issue.validation === 'email') {
+    .email({
+      error: issue => {
+        if (issue.code === 'invalid_format') {
           const fieldLabel = intl.formatMessage(LABELS.defaultValue);
           return intl.formatMessage(VALIDATION_MESSAGES.email, {field: fieldLabel});
         }
-        return;
-      }),
+        return undefined;
+      },
     })
-    .email()
     .optional();
 
   return z.object({defaultValue: emailSchema});

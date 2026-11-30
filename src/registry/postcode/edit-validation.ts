@@ -3,12 +3,7 @@ import {defineMessages} from 'react-intl';
 import {z} from 'zod';
 
 import {LABELS} from '@/components/builder/messages';
-import {
-  buildCommonSchema,
-  buildPrefillSchema,
-  getErrorMap,
-  isInvalidStringIssue,
-} from '@/registry/validation';
+import {buildCommonSchema, buildPrefillSchema} from '@/registry/validation';
 
 import type {EditSchema} from '../types';
 import {POSTCODE_REGEX} from './constants';
@@ -22,16 +17,12 @@ const VALIDATION_MESSAGES = defineMessages({
 
 const buildDefaultValueSchema = (intl: IntlShape) => {
   const postcodeSchema = z
-    .string({
-      errorMap: getErrorMap(issue => {
-        if (isInvalidStringIssue(issue) && issue.validation === 'regex') {
-          const fieldLabel = intl.formatMessage(LABELS.defaultValue);
-          return intl.formatMessage(VALIDATION_MESSAGES.postcode, {field: fieldLabel});
-        }
-        return;
+    .string()
+    .regex(new RegExp(POSTCODE_REGEX), {
+      error: intl.formatMessage(VALIDATION_MESSAGES.postcode, {
+        field: intl.formatMessage(LABELS.defaultValue),
       }),
     })
-    .regex(new RegExp(POSTCODE_REGEX))
     .optional();
 
   // case for when component.multiple=false
