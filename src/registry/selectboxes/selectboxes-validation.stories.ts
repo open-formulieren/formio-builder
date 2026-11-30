@@ -117,7 +117,7 @@ export const MinAndMaxSelectedInitialValues: Story = {
       expect(minSelectedInput).toHaveValue(-1);
       await userEvent.keyboard('[Tab]');
       expect(minSelectedInput).not.toHaveFocus();
-      expect(await canvas.findByText('Number must be greater than or equal to 0')).toBeVisible();
+      expect(await canvas.findByText('Too small: expected number to be >=0')).toBeVisible();
     });
 
     await step('Navigate to validation tab and provide a float number', async () => {
@@ -128,7 +128,9 @@ export const MinAndMaxSelectedInitialValues: Story = {
       await userEvent.keyboard('[Tab]');
       expect(maxSelectedInput).not.toHaveFocus();
       await waitFor(async () => {
-        expect(await canvas.findByText('Expected integer, received float')).toBeVisible();
+        expect(
+          await canvas.findByText('Invalid input: expected int, received number')
+        ).toBeVisible();
       });
     });
   },

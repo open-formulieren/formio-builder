@@ -12,7 +12,7 @@ const buildTime24hSchema = (intl: IntlShape) =>
       return time24hFormat.test(value);
     },
     {
-      message: intl.formatMessage({
+      error: intl.formatMessage({
         description: 'Error message for invalid 24h time input',
         defaultMessage: 'The time must a valid time in the HH:mm format.',
       }),
@@ -20,11 +20,10 @@ const buildTime24hSchema = (intl: IntlShape) =>
   );
 
 const buildOptionalTimeSchema = (intl: IntlShape) =>
-  z.union([
-    buildTime24hSchema(intl),
-    z.undefined(), // formik (deliberately) turns empty string into undefined
-    z.null(),
-  ]);
+  z
+    .union([buildTime24hSchema(intl), z.null()])
+    // formik (deliberately) turns empty string into undefined
+    .optional();
 
 // case for when component.multiple=false
 const buildSingleValueSchema = (intl: IntlShape) =>

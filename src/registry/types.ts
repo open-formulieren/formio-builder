@@ -25,7 +25,7 @@ export interface EditSchemaArgs {
   builderContext: BuilderContextType;
 }
 
-export type EditSchema = (args: EditSchemaArgs) => z.ZodFirstPartySchemaTypes;
+export type EditSchema = (args: EditSchemaArgs) => z.ZodType;
 
 // Component preview
 export interface ComponentPreviewProps<S extends AnyComponentSchema = AnyComponentSchema> {

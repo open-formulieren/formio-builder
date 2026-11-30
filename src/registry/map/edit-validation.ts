@@ -25,7 +25,7 @@ const buildConfigurationSchema = (intl: IntlShape) =>
         }
         const missing = val.lat == null ? 'lat' : 'lng';
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message: intl.formatMessage({
             description: 'Validation error for partial coordinates (lat, lng) configuration',
             defaultMessage: 'You need to configure both longitude and latitude.',
@@ -40,8 +40,8 @@ const buildMapSchema = (intl: IntlShape) =>
   z
     .object({
       useConfigDefaultMapSettings: z.literal(true),
-      defaultZoom: z.undefined().or(z.null()),
-      initialCenter: z.undefined(),
+      defaultZoom: z.null().optional(),
+      initialCenter: z.undefined().optional(),
     })
     .or(
       z.object({useConfigDefaultMapSettings: z.literal(false)}).and(buildConfigurationSchema(intl))

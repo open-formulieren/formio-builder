@@ -71,8 +71,8 @@ export const ValidateDeltaConstraintConfiguration: Story = {
 
     await step('Check the validation errors', async () => {
       expect(await canvas.findByText(/The property name must only contain/)).toBeVisible();
-      expect(await canvas.findByText('Expected integer, received float')).toBeVisible();
-      expect(await canvas.findByText('Number must be greater than or equal to 0')).toBeVisible();
+      expect(await canvas.findByText('Invalid input: expected int, received number')).toBeVisible();
+      expect(await canvas.findByText('Too small: expected number to be >=0')).toBeVisible();
     });
   },
 };

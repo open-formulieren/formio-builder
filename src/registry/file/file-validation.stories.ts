@@ -57,8 +57,10 @@ export const ResizeOptions: Story = {
       await userEvent.keyboard('[Tab]');
 
       await waitFor(async () => {
-        expect(await canvas.findByText('Number must be greater than 0')).toBeVisible();
-        expect(await canvas.findByText('Expected integer, received float')).toBeVisible();
+        expect(await canvas.findByText('Too small: expected number to be >0')).toBeVisible();
+        expect(
+          await canvas.findByText('Invalid input: expected int, received number')
+        ).toBeVisible();
       });
     });
   },
@@ -77,7 +79,7 @@ export const MaxNumberOfFiles: Story = {
     await userEvent.keyboard('[Tab]');
 
     await waitFor(async () => {
-      expect(await canvas.findByText('Number must be greater than 0')).toBeVisible();
+      expect(await canvas.findByText('Too small: expected number to be >0')).toBeVisible();
     });
   },
 };

@@ -50,7 +50,7 @@ const buildFileMaxSizeSchema = (intl: IntlShape, builderContext: BuilderContextT
       const sizeInBytes = getSizeInBytes(val);
       if (sizeInBytes === null) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message: intl.formatMessage({
             description: "File component 'fileMaxSize' validation error",
             defaultMessage: 'Specify a positive, non-zero file size without decimals, e.g. 10MB.',
@@ -61,7 +61,7 @@ const buildFileMaxSizeSchema = (intl: IntlShape, builderContext: BuilderContextT
       return sizeInBytes;
     })
     .refine(value => value <= serverLimitInBytes, {
-      message: intl.formatMessage({
+      error: intl.formatMessage({
         description: "File component 'fileMaxSize' greater than server limit",
         defaultMessage: 'Specify a file size less than or equal to the server upload limit.',
       }),
@@ -74,7 +74,7 @@ const buildFileSchema = (intl: IntlShape, builderContext: BuilderContextType) =>
     validate: z
       .object({
         required: z.boolean().optional(),
-        maxLength: z.union([z.null(), z.number().int().positive().optional()]),
+        maxLength: z.number().int().positive().nullable().optional(),
       })
       .optional(),
     fileMaxSize: buildFileMaxSizeSchema(intl, builderContext).optional(),
