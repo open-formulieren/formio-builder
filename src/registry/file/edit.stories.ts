@@ -22,9 +22,6 @@ export default {
         type: [],
         allowedTypesLabels: [],
       },
-      filePattern: '',
-      // @ts-expect-error this is what is actually produced by Formio
-      defaultValue: null,
     },
     onCancel: fn(),
     onRemove: fn(),
@@ -34,23 +31,22 @@ export default {
 
 type Story = StoryObj<typeof ComponentEditForm>;
 
+// this used to be a simple checkbox, but now multiple is done via the file tab (
+// implicitly set through `validate.maxLength`)
 export const ToggleToMultiple: Story = {
   play: async ({canvasElement, args}) => {
     const canvas = within(canvasElement);
 
-    // check that toggling the 'multiple' checkbox properly updates the preview and default
-    // value field. We use fireEvent because firefox borks on userEvent.click, see:
-    // https://github.com/testing-library/user-event/issues/1149
-    const multipleCheckbox = canvas.getByLabelText<HTMLInputElement>('Multiple values');
-    fireEvent.click(multipleCheckbox);
-    expect(multipleCheckbox).toBeChecked();
+    await userEvent.click(canvas.getByRole('tab', {name: 'File'}));
+    await userEvent.clear(await canvas.findByLabelText('Maximum number of files'));
 
     // Save and check that the default value was untouched
     await userEvent.click(canvas.getByRole('button', {name: 'Save'}));
-    expect(args.onSubmit).toHaveBeenCalled();
-    // @ts-expect-error mock is not covered in types
-    const {defaultValue} = args.onSubmit.mock.calls[0][0];
-    expect(defaultValue).toBeNull();
+    // cast necessary: inferred as the real prop type for onSubmit via storybook magic
+    const onSubmitMock = args.onSubmit as ReturnType<typeof fn>;
+    expect(onSubmitMock).toHaveBeenCalled();
+    const submittedComponentDefinition = onSubmitMock.mock.calls[0][0];
+    expect(submittedComponentDefinition.defaultValue).toBeUndefined();
   },
 };
 

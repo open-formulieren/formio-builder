@@ -48,7 +48,7 @@
   },
   "homepage": "https://github.com/open-formulieren/formio-builder#readme",
   "peerDependencies": {
-    "@open-formulieren/formio-renderer": "^3.0.0-alpha.7",
+    "@open-formulieren/formio-renderer": "^3.0.0-alpha.8",
     "leaflet-geosearch": "^4.2.0",
     "leaflet-gesture-handling": "^1.2.2",
     "react": "^18.0.0",
@@ -129,7 +129,7 @@
     "@floating-ui/react": "^0.27.5",
     "@open-formulieren/leaflet-tools": "^1.0.0",
     "@open-formulieren/monaco-json-editor": "^0.3.0",
-    "@open-formulieren/types": "^1.6.0",
+    "@open-formulieren/types": "^2.0.0-alpha.0",
     "ckeditor5": "^49.0.1",
     "clsx": "^2.1.1",
     "dompurify": "^3.3.3",

@@ -21,7 +21,6 @@ export default {
         type: [],
         allowedTypesLabels: [],
       },
-      filePattern: '',
     },
     onCancel: fn(),
     onRemove: fn(),
@@ -72,7 +71,9 @@ export const MaxNumberOfFiles: Story = {
     const canvas = within(canvasElement);
 
     await userEvent.click(canvas.getByRole('link', {name: 'File'}));
-    await userEvent.type(canvas.getByLabelText('Maximum number of files'), '0');
+    const maxNumberOfFileInput = canvas.getByLabelText('Maximum number of files');
+    await userEvent.clear(maxNumberOfFileInput);
+    await userEvent.type(maxNumberOfFileInput, '0');
     await userEvent.keyboard('[Tab]');
 
     await waitFor(async () => {
