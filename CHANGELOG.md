@@ -1,5 +1,33 @@
 # Changes
 
+## 2.0.0-alpha.3 (2026-11-30)
+
+Preview release for the next major version.
+
+**Features**
+
+- [`OF#3627`][OF#3627] There's now a single configuration field for the number of files that can be
+  uploaded in a single `file` upload component.
+
+**Bugfixes**
+
+- Fixed missing tab-error marker.
+- [`OF#6892`][OF#6892] Fixed the broken time component validation, a regression introduced in
+  2.0.0-alpha.2.
+
+**Project maintenance**
+
+- Updated to require the latest available renderer release.
+- [`OF#6565`][OF#6565] The defaults for the `partners` and `children` components are now defined
+  explicitly.
+- Upgraded to the latest `CKEditor` release.
+- Updated the dependencies with their latest security releases.
+- Upgraded to the latest storybook patch release.
+
+[OF#3627]: https://github.com/open-formulieren/open-forms/issues/3627
+[OF#6892]: https://github.com/open-formulieren/open-forms/issues/6892
+[OF#6565]: https://github.com/open-formulieren/open-forms/issues/6565
+
 ## 2.0.0-alpha.2 (2026-09-24)
 
 Preview release for the next major version.
