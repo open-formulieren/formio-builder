@@ -1,12 +1,10 @@
 import type {SelectComponentSchema} from '@open-formulieren/types';
-import userEvent from '@testing-library/user-event';
 import {expect, test, vi} from 'vitest';
 
 import ComponentEditForm from '@/components/ComponentEditForm';
-import {contextRender, screen, waitFor} from '@/tests/test-utils';
+import {contextRender} from '@/tests/test-utils';
 
 test('Switch to multiple sets empty array as default value', async () => {
-  const user = userEvent.setup();
   const onSubmit = vi.fn();
 
   const component: SelectComponentSchema = {
@@ -24,7 +22,7 @@ test('Switch to multiple sets empty array as default value', async () => {
     defaultValue: '',
   };
 
-  contextRender(
+  const screen = await contextRender(
     <ComponentEditForm
       isNew
       component={component}
@@ -35,19 +33,16 @@ test('Switch to multiple sets empty array as default value', async () => {
   );
 
   const multipleInput = screen.getByLabelText('Multiple values');
-  await user.click(multipleInput);
+  await multipleInput.click();
 
-  await user.click(screen.getByRole('button', {name: 'Save'}));
-  await waitFor(() => {
-    expect(onSubmit).toHaveBeenCalled();
-  });
+  await screen.getByRole('button', {name: 'Save'}).click();
+  expect(onSubmit).toHaveBeenCalled();
 
   const submittedComponent: SelectComponentSchema = onSubmit.mock.calls[0][0];
   expect(submittedComponent.defaultValue).toStrictEqual([]);
 });
 
 test('Switch to multiple sets empty array as default value when initial is null', async () => {
-  const user = userEvent.setup();
   const onSubmit = vi.fn();
 
   const component: SelectComponentSchema = {
@@ -66,7 +61,7 @@ test('Switch to multiple sets empty array as default value when initial is null'
     defaultValue: null, // This can be set by Formio
   };
 
-  contextRender(
+  const screen = await contextRender(
     <ComponentEditForm
       isNew
       component={component}
@@ -77,19 +72,16 @@ test('Switch to multiple sets empty array as default value when initial is null'
   );
 
   const multipleInput = screen.getByLabelText('Multiple values');
-  await user.click(multipleInput);
+  await multipleInput.click();
 
-  await user.click(screen.getByRole('button', {name: 'Save'}));
-  await waitFor(() => {
-    expect(onSubmit).toHaveBeenCalled();
-  });
+  await screen.getByRole('button', {name: 'Save'}).click();
+  expect(onSubmit).toHaveBeenCalled();
 
   const submittedComponent: SelectComponentSchema = onSubmit.mock.calls[0][0];
   expect(submittedComponent.defaultValue).toStrictEqual([]);
 });
 
 test('Switch to non multiple sets empty string as default value', async () => {
-  const user = userEvent.setup();
   const onSubmit = vi.fn();
 
   const component: SelectComponentSchema = {
@@ -107,7 +99,7 @@ test('Switch to non multiple sets empty string as default value', async () => {
     multiple: true,
   };
 
-  contextRender(
+  const screen = await contextRender(
     <ComponentEditForm
       isNew
       component={component}
@@ -118,12 +110,10 @@ test('Switch to non multiple sets empty string as default value', async () => {
   );
 
   const multipleInput = screen.getByLabelText('Multiple values');
-  await user.click(multipleInput);
+  await multipleInput.click();
 
-  await user.click(screen.getByRole('button', {name: 'Save'}));
-  await waitFor(() => {
-    expect(onSubmit).toHaveBeenCalled();
-  });
+  await screen.getByRole('button', {name: 'Save'}).click();
+  expect(onSubmit).toHaveBeenCalled();
 
   const submittedComponent: SelectComponentSchema = onSubmit.mock.calls[0][0];
   expect(submittedComponent.defaultValue).toBe('');

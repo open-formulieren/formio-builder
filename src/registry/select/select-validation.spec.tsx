@@ -1,13 +1,11 @@
 import type {SelectComponentSchema} from '@open-formulieren/types';
-import userEvent from '@testing-library/user-event';
-import {within} from 'storybook/test';
 import {expect, test, vi} from 'vitest';
+import {userEvent} from 'vitest/browser';
 
 import ComponentEditForm from '@/components/ComponentEditForm';
-import {act, contextRender, screen} from '@/tests/test-utils';
+import {contextRender} from '@/tests/test-utils';
 
 test('Option values and labels are required fields', async () => {
-  const user = userEvent.setup();
   const component: SelectComponentSchema = {
     id: 'wqimsadk',
     type: 'select',
@@ -23,7 +21,7 @@ test('Option values and labels are required fields', async () => {
     defaultValue: '',
   };
 
-  contextRender(
+  const screen = await contextRender(
     <ComponentEditForm
       isNew
       component={component}
@@ -34,12 +32,12 @@ test('Option values and labels are required fields', async () => {
   );
 
   const labelInput = screen.getByLabelText('Option label');
-  await user.type(labelInput, 'Foo');
-  await user.clear(labelInput);
+  await userEvent.type(labelInput, 'Foo');
+  await userEvent.clear(labelInput);
   const submitButton = screen.getByRole('button', {name: 'Save'});
-  await user.click(submitButton);
-  expect(await screen.findByText('The option label is a required field.')).toBeVisible();
-  expect(await screen.findByText('The option value is a required field.')).toBeVisible();
+  await submitButton.click();
+  await expect.element(screen.getByText('The option label is a required field.')).toBeVisible();
+  await expect.element(screen.getByText('The option value is a required field.')).toBeVisible();
 });
 
 test('There is always at least one option', async () => {
@@ -59,7 +57,7 @@ test('There is always at least one option', async () => {
     defaultValue: '',
   };
 
-  contextRender(
+  const screen = await contextRender(
     <ComponentEditForm
       isNew
       component={component}
@@ -70,12 +68,11 @@ test('There is always at least one option', async () => {
   );
 
   // wait for first value to be added
-  const firstValueLabel = await screen.findByTestId('input-data.values[0].label');
-  expect(firstValueLabel).toBeVisible();
+  const firstValueLabel = screen.getByTestId('input-data.values[0].label');
+  await expect.element(firstValueLabel).toBeVisible();
 });
 
 test('All translations are optional', async () => {
-  const user = userEvent.setup();
   const onSubmit = vi.fn();
   const component: SelectComponentSchema = {
     id: 'wqimsadk',
@@ -92,7 +89,7 @@ test('All translations are optional', async () => {
     defaultValue: '',
   };
 
-  contextRender(
+  const screen = await contextRender(
     <ComponentEditForm
       isNew
       component={component}
@@ -102,23 +99,21 @@ test('All translations are optional', async () => {
     />
   );
 
-  await user.click(screen.getByRole('tab', {name: 'Translations'}));
-  const editForm = within(screen.getByTestId('componentEditForm'));
+  await screen.getByRole('tab', {name: 'Translations'}).click();
+  const editForm = screen.getByTestId('componentEditForm');
 
   // Check that all translations can be filled
-  const inputs = editForm.getAllByRole('textbox');
+  const inputs = editForm.getByRole('textbox').all();
   for (const input of inputs) {
-    await user.type(input, 'manualTranslation');
+    await userEvent.type(input, 'manualTranslation');
     expect(input).toHaveValue('manualTranslation');
-    await user.clear(input);
+    await userEvent.clear(input);
     expect(input).toHaveValue('');
   }
 
-  await act(async () => {
-    // Removing focus from the last input
-    await user.click(screen.getByRole('tab', {name: 'Translations'}));
-  });
+  // Removing focus from the last input
+  await userEvent.click(screen.getByRole('tab', {name: 'Translations'}));
 
   // Check that none of the inputs have a Required error message
-  expect(editForm.queryByText('Required')).toBeNull();
+  await expect.element(editForm.getByText('Required')).not.toBeInTheDocument();
 });

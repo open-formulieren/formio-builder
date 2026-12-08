@@ -1,8 +1,7 @@
 import type {FieldsetComponentSchema} from '@open-formulieren/types';
-import userEvent from '@testing-library/user-event';
 import {expect, test, vi} from 'vitest';
 
-import {contextRender, screen} from '@/tests/test-utils';
+import {contextRender} from '@/tests/test-utils';
 
 import ComponentEditForm from './ComponentEditForm';
 
@@ -10,12 +9,11 @@ test('Mutating components after save does not mutate default values', async () =
   // Circular import
   const {default: FieldSet} = await import('@/registry/fieldset');
 
-  const user = userEvent.setup();
   expect(FieldSet.edit.defaultValues.components).toEqual([]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let savedComponent: any;
 
-  contextRender(
+  const screen = await contextRender(
     <ComponentEditForm
       isNew
       component={
@@ -34,7 +32,7 @@ test('Mutating components after save does not mutate default values', async () =
     />
   );
 
-  await user.click(screen.getByRole('button', {name: 'Save'}));
+  await screen.getByRole('button', {name: 'Save'}).click();
   expect(savedComponent).not.toBeUndefined();
   expect(savedComponent.type).toBe('fieldset');
 

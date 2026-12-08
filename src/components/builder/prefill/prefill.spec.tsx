@@ -1,16 +1,15 @@
-import userEvent from '@testing-library/user-event';
 import {Form, Formik} from 'formik';
 import {expect, test, vi} from 'vitest';
+import {userEvent} from 'vitest/browser';
 
-import {contextRender, screen} from '@/tests/test-utils';
+import {contextRender} from '@/tests/test-utils';
 
 import {PrefillConfiguration} from '.';
 
 test('Clearing the prefill plugin', async () => {
-  const user = userEvent.setup();
   const onSubmit = vi.fn();
 
-  contextRender(
+  const screen = await contextRender(
     <Formik
       initialValues={{prefill: {plugin: 'plugin-1', attribute: '', identifierRole: 'main'}}}
       onSubmit={onSubmit}
@@ -23,20 +22,20 @@ test('Clearing the prefill plugin', async () => {
     {}
   );
 
-  const input = screen.getByLabelText('Plugin');
+  const input = screen.getByLabelText('Plugin', {exact: true});
 
-  await user.click(input);
-  expect(await screen.findByRole('option', {name: 'Plugin 1'})).toBeVisible();
+  await input.click();
+  await expect.element(screen.getByRole('option', {name: 'Plugin 1'})).toBeVisible();
 
-  // find and click the clear button, which is terribe for accessibility :/
-  const container = input.closest('.formio-builder-select');
+  // find and click the clear button, which is terrible for accessibility :/
+  const container = input.element().closest('.formio-builder-select');
   const clearIcon = container!.querySelector(
     '.formio-builder-select__clear-indicator'
   ) as HTMLDivElement;
-  await user.click(clearIcon);
+  await userEvent.click(clearIcon);
 
   // submit the form and check the submitted values
-  await user.click(screen.getByRole('button', {name: 'Submit'}));
+  await screen.getByRole('button', {name: 'Submit'}).click();
   expect(onSubmit).toHaveBeenCalled();
   const values = onSubmit.mock.calls[0][0];
   expect(values).toEqual({

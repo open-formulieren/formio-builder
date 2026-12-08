@@ -1504,7 +1504,7 @@ export const Select: Story = {
       previewSearchInput.focus();
       await userEvent.keyboard('[ArrowDown]');
       expect(
-        await preview.findByText(/Options from expression/, undefined, {timeout: 200})
+        await preview.findByRole('option', {name: /Options from expression/}, {timeout: 200})
       ).toBeVisible();
       await userEvent.keyboard('[Escape]');
     });
