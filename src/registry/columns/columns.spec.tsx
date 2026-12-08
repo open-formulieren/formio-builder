@@ -1,15 +1,13 @@
 import type {ColumnsComponentSchema} from '@open-formulieren/types';
-import userEvent from '@testing-library/user-event';
 import {expect, test, vi} from 'vitest';
 
 import ComponentEditForm from '@/components/ComponentEditForm';
-import {contextRender, fireEvent, screen, waitFor} from '@/tests/test-utils';
+import {contextRender, setSliderValue} from '@/tests/test-utils';
 
 test('(Added) column width sliders configure the width', async () => {
-  const user = userEvent.setup();
   const onSubmit = vi.fn();
 
-  contextRender(
+  const screen = await contextRender(
     <ComponentEditForm
       isNew
       component={{
@@ -25,12 +23,12 @@ test('(Added) column width sliders configure the width', async () => {
   );
 
   // add a column
-  await user.click(screen.getByRole('button', {name: 'Add column'}));
-  // sadly not supported yet in testing-library
-  // https://github.com/testing-library/user-event/issues/871
-  const sliders = await screen.findAllByRole('slider', {
-    name: 'Column size, value between 1 and 12.',
-  });
+  await screen.getByRole('button', {name: 'Add column'}).click();
+  const sliders = screen
+    .getByRole('slider', {
+      name: 'Column size, value between 1 and 12.',
+    })
+    .all();
   expect(sliders).toHaveLength(3);
 
   expect(sliders[0]).toHaveDisplayValue('6');
@@ -38,20 +36,18 @@ test('(Added) column width sliders configure the width', async () => {
   expect(sliders[2]).toHaveDisplayValue('6');
 
   // set column 1 width to 3
-  fireEvent.change(sliders[0], {target: {value: 3}});
+  setSliderValue(sliders[0], 3);
   expect(sliders[0]).toHaveDisplayValue('3');
   // set column 2 width to 2
-  fireEvent.change(sliders[1], {target: {value: 2}});
+  setSliderValue(sliders[1], 2);
   expect(sliders[1]).toHaveDisplayValue('2');
   // set column 3 width to 7
-  fireEvent.change(sliders[2], {target: {value: 7}});
+  setSliderValue(sliders[2], 7);
   expect(sliders[2]).toHaveDisplayValue('7');
 
   // check that the columns are configured in the submission data
-  await user.click(screen.getByRole('button', {name: 'Save'}));
-  await waitFor(() => {
-    expect(onSubmit).toHaveBeenCalled();
-  });
+  await screen.getByRole('button', {name: 'Save'}).click();
+  expect(onSubmit).toHaveBeenCalled();
 
   const submittedComponent: ColumnsComponentSchema = onSubmit.mock.calls[0][0];
   expect(submittedComponent.columns).toHaveLength(3);

@@ -1,10 +1,11 @@
 import type {SupportedLocales} from '@open-formulieren/types';
-import {render as rtlRender} from '@testing-library/react';
-import type {RenderOptions, RenderResult} from '@testing-library/react';
 import {Formik} from 'formik';
 import type {FormikErrors, FormikTouched, FormikValues} from 'formik';
 import type React from 'react';
 import {IntlProvider, createIntl, createIntlCache} from 'react-intl';
+import {render as rvbRender} from 'vitest-browser-react';
+import type {RenderOptions, RenderResult} from 'vitest-browser-react';
+import type {Locator} from 'vitest/browser';
 
 import type {PrefillAttributeOption, PrefillPluginOption} from '@/components/builder/prefill';
 import type {RegistrationAttributeOption} from '@/components/builder/registration/registration-attribute';
@@ -59,7 +60,7 @@ interface contextRenderOptions {
   renderOptions?: RenderOptions;
 }
 
-const contextRender = (
+const contextRender = async (
   ui: React.ReactElement,
   {
     enableContext = true,
@@ -67,7 +68,7 @@ const contextRender = (
     builderOptions = {},
     renderOptions = {},
   }: contextRenderOptions = {}
-): RenderResult => {
+): Promise<RenderResult> => {
   function Wrapper({children}: {children: React.ReactNode}) {
     return (
       <IntlProvider locale={locale}>
@@ -127,7 +128,7 @@ const contextRender = (
       </IntlProvider>
     );
   }
-  return rtlRender(ui, {wrapper: Wrapper, ...renderOptions});
+  return await rvbRender(ui, {wrapper: Wrapper, ...renderOptions});
 };
 
 interface FormikOptions {
@@ -144,7 +145,7 @@ interface formikRenderOptions {
   renderOptions: RenderOptions;
 }
 
-const formikRender = (
+const formikRender = async (
   ui: React.ReactElement,
   {disable, locale, formikOptions, renderOptions}: formikRenderOptions = {
     disable: false,
@@ -152,7 +153,7 @@ const formikRender = (
     formikOptions: {},
     renderOptions: {},
   }
-): RenderResult => {
+): Promise<RenderResult> => {
   function Wrapper({children}: {children: React.ReactElement}) {
     return (
       <IntlProvider locale={locale}>
@@ -176,7 +177,7 @@ const formikRender = (
       </IntlProvider>
     );
   }
-  return rtlRender(ui, {wrapper: Wrapper, ...renderOptions});
+  return await rvbRender(ui, {wrapper: Wrapper, ...renderOptions});
 };
 
 // whenever you need an IntlShape, use dummyIntl
@@ -205,8 +206,17 @@ const dummyBuilderContext: BuilderContextType = {
   getAuthPlugins: async () => [],
 };
 
-// re-export everything (see https://testing-library.com/docs/react-testing-library/setup/#custom-render)
-export * from '@testing-library/react';
+// Simulate actual DOM input behavior to change the slider value. This helps React detect
+// the changes and update state.
+const setSliderValue = (slider: Locator, newValue: number): void => {
+  const rangeInput = slider.element() as HTMLInputElement;
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+
+  setter?.call(rangeInput, newValue);
+
+  rangeInput.dispatchEvent(new Event('input', {bubbles: true}));
+  rangeInput.dispatchEvent(new Event('change', {bubbles: true}));
+};
 
 // Add extra exports
-export {contextRender, formikRender, dummyIntl, dummyBuilderContext};
+export {contextRender, formikRender, dummyIntl, dummyBuilderContext, setSliderValue};
