@@ -1,5 +1,16 @@
 # Changes
 
+## 2.0.0-alpha.4 (2026-12-11)
+
+Preview release for the next major version.
+
+**Project maintenance**
+
+- [`#324`][#324] Switched from `testing-library/react` to `vitest-browser-react`.
+- Bumped `@open-formulieren/leaflet-tools` to the latest version.
+
+[#324]: https://github.com/open-formulieren/formio-builder/issues/324
+
 ## 2.0.0-alpha.3 (2026-11-30)
 
 Preview release for the next major version.
