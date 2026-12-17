@@ -29,6 +29,7 @@ export interface RichTextProps {
   required?: boolean;
   editor?: AnyEditor;
   supportsBackendTemplating?: boolean;
+  id?: string;
 }
 
 /**
@@ -43,6 +44,7 @@ const RichText: React.FC<RichTextProps> = ({
   required,
   editor = Editor,
   supportsBackendTemplating = false,
+  id,
 }) => {
   const {richTextColors} = useContext(BuilderContext);
   const {
@@ -58,6 +60,7 @@ const RichText: React.FC<RichTextProps> = ({
       description={supportsBackendTemplating && <TemplatingHint />}
     >
       <CKEditor
+        id={id}
         editor={editor}
         config={{
           link: {
