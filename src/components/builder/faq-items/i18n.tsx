@@ -88,6 +88,7 @@ function FAQItemsTranslations() {
               <td>
                 <RichText
                   name={`${name}[${index}]openForms.translations.${activeLanguage}.content`}
+                  id={`${name}[${index}]openForms.translations.${activeLanguage}.content`}
                   supportsBackendTemplating={false}
                   editor={MinimalEditor}
                 />

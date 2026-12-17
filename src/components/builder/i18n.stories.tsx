@@ -126,7 +126,7 @@ const render: StoryFn<React.FC<StoryArgs>> = ({fieldLabels, initialValues}) => (
 export const Default: Story = {
   render: render,
 
-  play: async ({canvasElement}) => {
+  play: async ({canvasElement, step}) => {
     const canvas = within(canvasElement);
 
     // Translations component must display the registered/existing translations.
@@ -161,6 +161,33 @@ export const Default: Story = {
     // Enter a value in the non-translatable field
     await userEvent.type(canvas.getByLabelText('Non-translatable field'), 'Literal 2');
     expect(translationField2).toBeNull();
+
+    await step(
+      'Check that switching language tabs does not clear values for previously selected language',
+      async () => {
+        // Ensure the dutch language is selected
+        const dutchLanguageTab = canvas.getByRole('link', {name: 'NL'});
+        await userEvent.click(dutchLanguageTab);
+
+        // Switch to the english translations tab
+        const englishLanguageTab = canvas.getByRole('link', {name: 'EN'});
+        await userEvent.click(englishLanguageTab);
+
+        // Switch back to the dutch translations
+        await userEvent.click(dutchLanguageTab);
+
+        const dutchFaqLabel1: HTMLInputElement = canvas.getByLabelText(
+          'Translation for label with value "Should I fill this in?"'
+        );
+        expect(dutchFaqLabel1).toBeVisible();
+        expect(dutchFaqLabel1).toBeInstanceOf(HTMLInputElement);
+        expect(dutchFaqLabel1.value).toEqual('Moet ik dit invullen?');
+
+        const dutchFaqContent1 = canvas.getByText('Ja dat moet');
+        expect(dutchFaqContent1).toBeVisible();
+        expect(dutchFaqContent1.textContent).toEqual('Ja dat moet');
+      }
+    );
   },
 };
 
