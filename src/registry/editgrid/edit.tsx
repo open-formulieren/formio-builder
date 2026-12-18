@@ -171,7 +171,6 @@ EditForm.defaultValues = {
   disableAddingRemovingRows: false,
   addAnother: '',
   saveRow: '',
-  removeRow: 'Cancel',
 };
 
 const GroupLabel: React.FC = () => {
