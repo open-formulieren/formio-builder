@@ -1,5 +1,63 @@
 # Changes
 
+## 2.0.0 (2026-12-22)
+
+Feature release with breaking changes.
+
+**Breaking changes**
+
+- [`OF#6563`][OF#6563] The `date`, `datetime` and `time` components now have a `defaultValue: null`
+  instead of the empty string. Ensure your backend and renderer can handle this.
+- [`OF#3627`][OF#3627] There's now a single configuration field for the number of files that can be
+  uploaded in a single `file` upload component.
+
+**Deprecations**
+
+- [`#343`][#343] The `npFamilyMembers` component is marked as deprecated. Most likely it will be
+  removed in Open Forms 5.0.
+
+**New features**
+
+- Upgraded our monaco-json-editor to version 0.3.0 and added lazy loading.
+- Time field values now emit RFC3339-compliant values in the `HH:mm:ss` format.
+- [`#355`][#355] The `editgrid` no longer pre-configures English button texts for the "cancel"
+  button text.
+
+**Bugfixes**
+
+- Fixed missing tab-error marker.
+- [`OF#6970`][OF#6970] Fixed the WYWSIWYG editor resetting values of other languages in the
+  translation editor.
+
+**Project maintenance**
+
+- Documented the version compatibility in the readme.
+- Improved type safety.
+- Deleted dead code.
+- Improved CSS compatibility.
+- Deprecated components are now moved to the bottom of each menu list.
+- Removed the json editor mocks in Storybook.
+- Updated to require the latest available renderer release.
+- [`OF#6565`][OF#6565] The defaults for the `partners` and `children` components are now defined
+  explicitly.
+- [`#324`][#324] Switched from `testing-library/react` to `vitest-browser-react`.
+- Bumped `@open-formulieren/leaflet-tools` to the latest version.
+- Update dependencies
+  - `formio-renderer` 3.0.0
+  - Latest `CKEditor` release
+  - Storybook to v11
+  - Latest vitest version
+  - Various security updates via dependabot alerts
+
+[OF#6563]: https://github.com/open-formulieren/open-forms/issues/6563
+[#343]: https://github.com/open-formulieren/formio-builder/issues/343
+[OF#3627]: https://github.com/open-formulieren/open-forms/issues/3627
+[OF#6892]: https://github.com/open-formulieren/open-forms/issues/6892
+[OF#6565]: https://github.com/open-formulieren/open-forms/issues/6565
+[#324]: https://github.com/open-formulieren/formio-builder/issues/324
+[OF#6970]: https://github.com/open-formulieren/open-forms/issues/6970
+[#355]: https://github.com/open-formulieren/formio-builder/issues/355
+
 ## 2.0.0-alpha.4 (2026-12-11)
 
 Preview release for the next major version.
