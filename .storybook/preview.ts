@@ -1,10 +1,11 @@
-import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.css';
+import '@open-formulieren/monaco-json-editor/style.css';
 import type {Preview} from '@storybook/react-vite';
+import 'bootstrap/dist/css/bootstrap.min.css';
 import 'leaflet/dist/leaflet.css';
+
 import '@/formio.scss';
 import '@/jsonEditor.scss';
-import '@open-formulieren/monaco-json-editor/style.css';
 
 import {BuilderContextDecorator, ModalDecorator} from './decorators';
 import {reactIntl} from './reactIntl';
@@ -19,18 +20,6 @@ const preview: Preview = {
         date: /Date$/,
       },
     },
-    options: {
-      storySort: {
-        order: [
-          'Introduction',
-          'Public API',
-          'Edit form',
-          'Generic',
-          'Formio',
-          'Builder components',
-      ],
-      }
-    }
   },
   initialGlobals: {
     locale: reactIntl.defaultLocale,
