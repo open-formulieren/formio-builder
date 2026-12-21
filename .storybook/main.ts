@@ -20,6 +20,9 @@ const config: StorybookConfig = {
   typescript: {
     reactDocgen: 'react-docgen-typescript',
   },
+  storySorts: [
+    {order: ['Introduction', 'Public API', 'Edit form', 'Generic', 'Formio', 'Builder components']},
+  ],
 };
 
 export default config;
