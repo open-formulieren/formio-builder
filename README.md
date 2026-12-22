@@ -37,7 +37,7 @@ The table below describes which versions of the builder map to versions of the b
 | --------------- | --------------- | ---------------- |
 | main            | `2.x`           | -                |
 | 4.0.x           | `1.y`           | April 2027       |
-| 3.5.x           | `1.y`           | January 2027     |
+| 3.5.x           | `1.y`           | April 2027       |
 
 ## Contributing
 
