@@ -1,5 +1,14 @@
 # Changes
 
+## 1.5.1 (2026-12-22)
+
+Bugfix release.
+
+- [`OF#6970`][OF#6970] Fixed the WYWSIWYG editor resetting values of other languages in the
+  translation editor.
+
+[OF#6970]: https://github.com/open-formulieren/open-forms/issues/6970
+
 ## 1.5.0 (2026-09-09)
 
 Feature and bugfix release.
